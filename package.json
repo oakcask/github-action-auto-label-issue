@@ -15,10 +15,10 @@
   "type": "module",
   "devDependencies": {
     "@biomejs/biome": "2.5.15",
-    "@graphql-codegen/cli": "^7.4.1",
+    "@graphql-codegen/cli": "^7.4.6",
     "@graphql-codegen/introspection": "^6.1.0",
-    "@graphql-codegen/typescript": "^6.1.0",
-    "@graphql-codegen/typescript-operations": "^6.1.6",
+    "@graphql-codegen/typescript": "^6.1.2",
+    "@graphql-codegen/typescript-operations": "^6.2.0",
     "@octokit/types": "^18.0.0",
     "@octokit/webhooks-types": "^7.6.1",
     "@semantic-release/changelog": "^7.0.0",
