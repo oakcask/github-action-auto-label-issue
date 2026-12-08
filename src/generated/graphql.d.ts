@@ -4118,10 +4118,10 @@ export type ConvertedToDiscussionEvent = Node & {
 
 /** The effort level for a Copilot code review. For more information, see [Review effort level](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review#review-effort-level). */
 export enum CopilotCodeReviewEffort {
+  /** Copilot picks the effort for each pull request. */
+  Adaptive = 'ADAPTIVE',
   /** Balanced effort and depth. */
   Balanced = 'BALANCED',
-  /** Copilot picks the effort for each pull request. */
-  Dynamic = 'DYNAMIC',
   /** Lower effort, faster review. */
   Lite = 'LITE',
   /** Highest effort, deepest review. */
@@ -4130,10 +4130,10 @@ export enum CopilotCodeReviewEffort {
 
 /** A Copilot code review effort level. For more information, see [Review effort level](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review#review-effort-level). */
 export enum CopilotCodeReviewEffortLevel {
+  /** Copilot picks the effort for each pull request. */
+  Adaptive = 'ADAPTIVE',
   /** Balanced effort and depth. */
   Balanced = 'BALANCED',
-  /** Copilot picks the effort for each pull request. */
-  Dynamic = 'DYNAMIC',
   /** Lower effort, faster review. */
   Lite = 'LITE',
   /** Highest effort, deepest review. */
@@ -4193,6 +4193,16 @@ export enum CopilotCodeReviewRunnerType {
   Labeled = 'LABELED',
   /** Standard GitHub-hosted runners. */
   Standard = 'STANDARD'
+}
+
+/** The severity Copilot code review assigned to a review comment. */
+export enum CopilotCodeReviewSeverity {
+  /** High severity. */
+  High = 'HIGH',
+  /** Low severity. */
+  Low = 'LOW',
+  /** Medium severity. */
+  Medium = 'MEDIUM'
 }
 
 /** Which review comment severities Copilot code review leaves out. */
@@ -4701,7 +4711,8 @@ export type CreateIssueInput = {
    * The Node ID of the planning status the issue starts in. It must be an open one
    * listed in the owner's planningStatuses. If you don't have permission to set
    * the status, it's ignored and the issue starts in Backlog. Issue statuses are
-   * in preview and only available to accounts enrolled in the preview.
+   * in public preview and subject to change. They're rolling out gradually, so
+   * they might not be available in your repositories yet.
    */
   statusId?: InputMaybe<Scalars['ID']['input']>;
   /** The title for the issue. */
@@ -7866,18 +7877,21 @@ export type EnterpriseBillingInfo = {
    */
   assetPacks: Scalars['Int']['output'];
   /**
-   * The bandwidth quota in GB for all organizations owned by the enterprise. May return 0 while deprecation in progress.
-   * @deprecated Quotas based on LFS data packs have been removed. May return 0.
+   * The bandwidth quota in GB for all organizations owned by the enterprise.
+   * Quotas based on LFS data packs have been removed. Always returns 0.
+   * @deprecated Quotas based on LFS data packs have been removed. Always returns 0.
    */
   bandwidthQuota: Scalars['Float']['output'];
   /**
-   * The bandwidth usage in GB for all organizations owned by the enterprise. May return 0 while deprecation in progress.
-   * @deprecated LFS bandwidth usage is now reported through the REST API. May return 0.
+   * The bandwidth usage in GB for all organizations owned by the enterprise. LFS
+   * bandwidth usage is now reported through the REST API. Always returns 0.
+   * @deprecated LFS bandwidth usage is now reported through the REST API. Always returns 0.
    */
   bandwidthUsage: Scalars['Float']['output'];
   /**
-   * The bandwidth usage as a percentage of the bandwidth quota. May return 0 while deprecation in progress.
-   * @deprecated Quotas based on LFS data packs have been removed. May return 0.
+   * The bandwidth usage as a percentage of the bandwidth quota. Quotas based on
+   * LFS data packs have been removed. Always returns 0.
+   * @deprecated Quotas based on LFS data packs have been removed. Always returns 0.
    */
   bandwidthUsagePercentage: Scalars['Int']['output'];
   /** The storage quota in GB for all organizations owned by the enterprise. */
@@ -10616,8 +10630,9 @@ export type Issue = Assignable & Closable & Comment & Deletable & Labelable & Lo
   stateReason?: Maybe<IssueStateReason>;
   /**
    * The status of this issue, or null when it has none or issue statuses aren't
-   * available in the repository. Issue statuses are in preview and only available
-   * to accounts enrolled in the preview.
+   * available in the repository. Issue statuses are in public preview and subject
+   * to change. They're rolling out gradually, so they might not be available in
+   * your repositories yet.
    */
   status?: Maybe<PlanningStatus>;
   /** A list of sub-issues associated with the Issue. */
@@ -10666,8 +10681,9 @@ export type Issue = Assignable & Closable & Comment & Deletable & Labelable & Lo
   /** Indicates if the viewer can edit the milestone of the issue. */
   viewerCanSetMilestone: Scalars['Boolean']['output'];
   /**
-   * Whether the viewer can set this issue's status. Issue statuses are in preview
-   * and only available to accounts enrolled in the preview.
+   * Whether the viewer can set this issue's status. Issue statuses are in public
+   * preview and subject to change. They're rolling out gradually, so they might
+   * not be available in your repositories yet.
    */
   viewerCanSetStatus: Scalars['Boolean']['output'];
   /** Check if the viewer is able to change their subscription status for the repository. */
@@ -14485,7 +14501,8 @@ export type Mutation = {
   setIssueFieldValue?: Maybe<SetIssueFieldValuePayload>;
   /**
    * Sets the status of an issue, closing or reopening it when the status calls for
-   * it. Issue statuses are in preview and only available to accounts enrolled in the preview.
+   * it. Issue statuses are in public preview and subject to change. They're
+   * rolling out gradually, so they might not be available in your repositories yet.
    */
   setIssueStatus?: Maybe<SetIssueStatusPayload>;
   /** Set an organization level interaction limit for an organization's public repositories. */
@@ -19794,8 +19811,9 @@ export type Organization = Actor & MemberStatusable & Node & PackageOwner & Prof
   /**
    * The planning statuses issues in the organization's repositories can be in, or
    * null when issue statuses aren't available. Planning statuses are returned in
-   * display order. Issue statuses are in preview and only available to accounts
-   * enrolled in the preview.
+   * display order. Issue statuses are in public preview and subject to change.
+   * They're rolling out gradually, so they might not be available in your
+   * repositories yet.
    */
   planningStatuses?: Maybe<PlanningStatusConnection>;
   /**
@@ -20456,10 +20474,10 @@ export type OrganizationCopilotCodeReviewDefaultEffort = {
  * information, see [Review effort level](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review#review-effort-level).
  */
 export enum OrganizationCopilotCodeReviewEffortSetting {
+  /** Copilot picks the effort for each pull request. */
+  Adaptive = 'ADAPTIVE',
   /** Balanced effort and depth. */
   Balanced = 'BALANCED',
-  /** Copilot picks the effort for each pull request. */
-  Dynamic = 'DYNAMIC',
   /** Clear the organization's value so repositories inherit the default. */
   Inherit = 'INHERIT',
   /** Lower effort, faster review. */
@@ -21696,7 +21714,11 @@ export enum PinnedIssueFieldOrderField {
   Position = 'POSITION'
 }
 
-/** A planning status an issue can be in. Issue statuses are in preview and only available to accounts enrolled in the preview. */
+/**
+ * A planning status an issue can be in. Issue statuses are in public preview and
+ * subject to change. They're rolling out gradually, so they might not be available
+ * in your repositories yet.
+ */
 export type PlanningStatus = Node & {
   __typename?: 'PlanningStatus';
   /** The category of the planning status, which decides whether the issue is open or closed. */
@@ -21709,14 +21731,14 @@ export type PlanningStatus = Node & {
 
 /**
  * The category of a planning status, which decides whether the issue is open or
- * closed. Issue statuses are in preview and only available to accounts enrolled in the preview.
+ * closed. Issue statuses are in public preview and subject to change. They're
+ * rolling out gradually, so they might not be available in your repositories yet.
  */
 export type PlanningStatusCategory = {
   __typename?: 'PlanningStatusCategory';
   /**
-   * A stable identifier for the category, such as `new`, `backlog`, `planned`,
-   * `started`, `completed`, `not_planned` or `duplicate`. Clients should expect
-   * new keys to be added.
+   * A stable identifier for the category, such as `backlog`, `planned`, `started`,
+   * `completed`, `not_planned` or `duplicate`. Clients should expect new keys to be added.
    */
   key: Scalars['String']['output'];
   /** The display name of the category. */
@@ -25158,6 +25180,8 @@ export type PullRequestReviewComment = Comment & Deletable & Minimizable & Node 
   bodyText: Scalars['String']['output'];
   /** Identifies the commit associated with the comment. */
   commit?: Maybe<Commit>;
+  /** The Copilot code review severity of this comment, or null if unavailable. */
+  copilotCodeReviewSeverity?: Maybe<CopilotCodeReviewSeverity>;
   /** Sources reported as contributing to this comment; may be incomplete. */
   copilotCodeReviewSources: Array<CopilotCodeReviewSource>;
   /** Identifies when the comment was created. */
@@ -25414,6 +25438,8 @@ export type PullRequestReviewThread = Node & {
   pullRequest: PullRequest;
   /** Identifies the repository associated with this thread. */
   repository: Repository;
+  /** The reason this thread was resolved, if one was recorded. Currently only Copilot code review threads record a reason. */
+  resolutionReason?: Maybe<PullRequestReviewThreadResolutionReason>;
   /** The user who resolved this thread */
   resolvedBy?: Maybe<User>;
   /** The side of the diff that the first line of the thread starts on (multi-line only) */
@@ -29620,8 +29646,9 @@ export type Repository = Node & PackageOwner & ProjectOwner & ProjectV2Recent & 
   /**
    * The planning statuses issues in this repository can be in, or null when issue
    * statuses aren't available for this repository or viewer. Planning statuses are
-   * returned in display order. Issue statuses are in preview and only available to
-   * accounts enrolled in the preview.
+   * returned in display order. Issue statuses are in public preview and subject to
+   * change. They're rolling out gradually, so they might not be available in your
+   * repositories yet.
    */
   planningStatuses?: Maybe<PlanningStatusConnection>;
   /** The primary language of the repository's code. */
@@ -30436,10 +30463,10 @@ export type RepositoryCopilotCodeReviewEffort = {
  * see [Review effort level](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review#review-effort-level).
  */
 export enum RepositoryCopilotCodeReviewEffortSetting {
+  /** Copilot picks the effort for each pull request. */
+  Adaptive = 'ADAPTIVE',
   /** Balanced effort and depth. */
   Balanced = 'BALANCED',
-  /** Copilot picks the effort for each pull request. */
-  Dynamic = 'DYNAMIC',
   /** Clear the repository's value so it inherits the effort from its organization, enterprise, or GitHub's default. */
   Inherit = 'INHERIT',
   /** Lower effort, faster review. */
@@ -30453,6 +30480,8 @@ export type RepositoryCopilotCodeReviewSettings = {
   __typename?: 'RepositoryCopilotCodeReviewSettings';
   /** The review efforts that can currently be set for this repository, in display order. */
   availableReviewEfforts: Array<CopilotCodeReviewEffortLevel>;
+  /** Whether reviews can use public repository search. */
+  crossRepoContextEnabled: Scalars['Boolean']['output'];
   /** Whether reviews use the repository's custom instructions. */
   customInstructionsEnabled: Scalars['Boolean']['output'];
   /** Whether reviews can use MCP servers. */
@@ -31233,6 +31262,8 @@ export enum RepositoryRuleType {
   Tag = 'TAG',
   /** Tag name pattern */
   TagNamePattern = 'TAG_NAME_PATTERN',
+  /** The rule type is unavailable in the current schema. This value cannot be used to create or update a rule. */
+  Unknown = 'UNKNOWN',
   /** Only allow users with bypass permission to update matching refs. */
   Update = 'UPDATE',
   /** Require all changes made to a targeted branch to pass the specified workflows before they can be merged. */
@@ -37495,7 +37526,8 @@ export type UpdateIssueInput = {
    * planning status closes the issue, `stateInput.rationale` is used as the close
    * rationale, and a Duplicate planning status takes the issue it duplicates from
    * `stateInput.duplicateIssueId`. The issue's status can't be cleared. Issue
-   * statuses are in preview and only available to accounts enrolled in the preview.
+   * statuses are in public preview and subject to change. They're rolling out
+   * gradually, so they might not be available in your repositories yet.
    */
   statusId?: InputMaybe<Scalars['ID']['input']>;
   /** The title for the issue. */
@@ -38170,6 +38202,11 @@ export type UpdateRefsPayload = {
 export type UpdateRepositoryCopilotCodeReviewSettingsInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  /**
+   * Whether reviews can use public repository search. Can only be set when the
+   * public repository search setting is available for the repository.
+   */
+  crossRepoContextEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   /** Whether reviews use the repository's custom instructions. */
   customInstructionsEnabled?: InputMaybe<Scalars['Boolean']['input']>;
   /** Whether reviews can use MCP servers. */
@@ -38616,8 +38653,9 @@ export type User = Actor & Agentic & Node & PackageOwner & ProfileOwner & Projec
   /**
    * The planning statuses issues in the user's repositories can be in, or null
    * when issue statuses aren't available. Planning statuses are returned in
-   * display order. Issue statuses are in preview and only available to accounts
-   * enrolled in the preview.
+   * display order. Issue statuses are in public preview and subject to change.
+   * They're rolling out gradually, so they might not be available in your
+   * repositories yet.
    */
   planningStatuses?: Maybe<PlanningStatusConnection>;
   /**
