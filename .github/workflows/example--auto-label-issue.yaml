@@ -12,7 +12,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN  }}
           sparse-checkout: examples/config.yaml
-      - uses: oakcask/github-action-auto-label-issue@a89827418d7343da703f88579a557808b7ea1656 # v2
+      - uses: oakcask/github-action-auto-label-issue@057b8123239ddec49ea48f9d838a9244c371b2b6 # v2
         with:
           token: "${{ secrets.GITHUB_TOKEN }}"
           configuration-path: examples/config.yaml
