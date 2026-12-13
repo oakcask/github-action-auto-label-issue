@@ -1100,6 +1100,19 @@ export type ArchiveRepositoryPayload = {
   repository?: Maybe<Repository>;
 };
 
+/** Represents an 'archived' event on a given pull request. */
+export type ArchivedEvent = Node & {
+  __typename?: 'ArchivedEvent';
+  /** Identifies the actor who performed the event. */
+  actor?: Maybe<Actor>;
+  /** Identifies the date and time when the object was created. */
+  createdAt: Scalars['DateTime']['output'];
+  /** The Node ID of the ArchivedEvent object */
+  id: Scalars['ID']['output'];
+  /** PullRequest referenced by event. */
+  pullRequest?: Maybe<PullRequest>;
+};
+
 /** An object that can have users assigned to it. */
 export type Assignable = {
   /** A list of actors assigned to this object. */
@@ -4218,6 +4231,8 @@ export enum CopilotCodeReviewSeverityFilter {
 /** A validated source reported as contributing to a Copilot code review comment. */
 export type CopilotCodeReviewSource = {
   __typename?: 'CopilotCodeReviewSource';
+  /** The opaque identifier for a contributing custom agent. Agents with the same display name can have different identifiers. */
+  contributorId?: Maybe<Scalars['String']['output']>;
   /** The kind of contributing source. */
   kind: CopilotCodeReviewSourceKind;
   /**
@@ -4228,16 +4243,34 @@ export type CopilotCodeReviewSource = {
   name: Scalars['String']['output'];
   /** The validated repository-relative source path, if available. Commit OIDs are not exposed. */
   path?: Maybe<Scalars['String']['output']>;
+  /** The display name of the plugin that supplied the custom agent, if known. */
+  pluginName?: Maybe<Scalars['String']['output']>;
+  /** Where the custom agent comes from, if known. */
+  scope?: Maybe<CopilotCodeReviewSourceScope>;
 };
 
 /** The kind of source reported as contributing to a Copilot code review comment. */
 export enum CopilotCodeReviewSourceKind {
+  /** A custom agent. */
+  CustomAgent = 'CUSTOM_AGENT',
   /** Custom instructions. */
   CustomInstructions = 'CUSTOM_INSTRUCTIONS',
   /** An MCP server. */
   Mcp = 'MCP',
   /** A skill. */
   Skill = 'SKILL'
+}
+
+/** Where a contributing custom agent comes from. */
+export enum CopilotCodeReviewSourceScope {
+  /** An enterprise custom agent. */
+  Enterprise = 'ENTERPRISE',
+  /** An organization custom agent. */
+  Organization = 'ORGANIZATION',
+  /** A custom agent supplied by a plugin. */
+  Plugin = 'PLUGIN',
+  /** A repository custom agent. */
+  Repository = 'REPOSITORY'
 }
 
 /** Copilot endpoint information */
@@ -24335,6 +24368,8 @@ export type PullRequest = Assignable & Closable & Comment & Labelable & Lockable
   id: Scalars['ID']['output'];
   /** Check if this comment was edited and includes an edit with the creation data */
   includesCreatedEdit: Scalars['Boolean']['output'];
+  /** Indicates whether the pull request is archived. */
+  isArchived: Scalars['Boolean']['output'];
   /** The head and base repositories are different. */
   isCrossRepository: Scalars['Boolean']['output'];
   /** Identifies if the pull request is a draft. */
@@ -25672,7 +25707,7 @@ export type PullRequestTimelineItemEdge = {
 };
 
 /** An item in a pull request timeline */
-export type PullRequestTimelineItems = AddedToMergeQueueEvent | AddedToProjectEvent | AddedToProjectV2Event | AddedToStackEvent | AssignedEvent | AutoMergeDisabledEvent | AutoMergeEnabledEvent | AutoRebaseEnabledEvent | AutoSquashEnabledEvent | AutomaticBaseChangeFailedEvent | AutomaticBaseChangeSucceededEvent | BaseRefChangedEvent | BaseRefDeletedEvent | BaseRefForcePushedEvent | BlockedByAddedEvent | BlockedByRemovedEvent | BlockingAddedEvent | BlockingRemovedEvent | ClosedEvent | CommentDeletedEvent | ConnectedEvent | ConvertToDraftEvent | ConvertedFromDraftEvent | ConvertedNoteToIssueEvent | ConvertedToDiscussionEvent | CrossReferencedEvent | DemilestonedEvent | DeployedEvent | DeploymentEnvironmentChangedEvent | DisconnectedEvent | HeadRefDeletedEvent | HeadRefForcePushedEvent | HeadRefRestoredEvent | IssueComment | IssueCommentPinnedEvent | IssueCommentUnpinnedEvent | IssueFieldAddedEvent | IssueFieldChangedEvent | IssueFieldRemovedEvent | IssueTypeAddedEvent | IssueTypeChangedEvent | IssueTypeRemovedEvent | LabeledEvent | LockedEvent | MarkedAsDuplicateEvent | MentionedEvent | MergedEvent | MilestonedEvent | MovedColumnsInProjectEvent | ParentIssueAddedEvent | ParentIssueRemovedEvent | PinnedEvent | ProjectV2ItemStatusChangedEvent | PullRequestCommit | PullRequestCommitCommentThread | PullRequestReview | PullRequestReviewThread | PullRequestRevisionMarker | ReadyForReviewEvent | ReferencedEvent | RemovedFromMergeQueueEvent | RemovedFromProjectEvent | RemovedFromProjectV2Event | RemovedFromStackEvent | RenamedTitleEvent | ReopenedEvent | ReviewDismissedEvent | ReviewRequestRemovedEvent | ReviewRequestedEvent | SubIssueAddedEvent | SubIssueRemovedEvent | SubscribedEvent | TransferredEvent | UnassignedEvent | UnlabeledEvent | UnlockedEvent | UnmarkedAsDuplicateEvent | UnpinnedEvent | UnsubscribedEvent | UserBlockedEvent;
+export type PullRequestTimelineItems = AddedToMergeQueueEvent | AddedToProjectEvent | AddedToProjectV2Event | AddedToStackEvent | ArchivedEvent | AssignedEvent | AutoMergeDisabledEvent | AutoMergeEnabledEvent | AutoRebaseEnabledEvent | AutoSquashEnabledEvent | AutomaticBaseChangeFailedEvent | AutomaticBaseChangeSucceededEvent | BaseRefChangedEvent | BaseRefDeletedEvent | BaseRefForcePushedEvent | BlockedByAddedEvent | BlockedByRemovedEvent | BlockingAddedEvent | BlockingRemovedEvent | ClosedEvent | CommentDeletedEvent | ConnectedEvent | ConvertToDraftEvent | ConvertedFromDraftEvent | ConvertedNoteToIssueEvent | ConvertedToDiscussionEvent | CrossReferencedEvent | DemilestonedEvent | DeployedEvent | DeploymentEnvironmentChangedEvent | DisconnectedEvent | HeadRefDeletedEvent | HeadRefForcePushedEvent | HeadRefRestoredEvent | IssueComment | IssueCommentPinnedEvent | IssueCommentUnpinnedEvent | IssueFieldAddedEvent | IssueFieldChangedEvent | IssueFieldRemovedEvent | IssueTypeAddedEvent | IssueTypeChangedEvent | IssueTypeRemovedEvent | LabeledEvent | LockedEvent | MarkedAsDuplicateEvent | MentionedEvent | MergedEvent | MilestonedEvent | MovedColumnsInProjectEvent | ParentIssueAddedEvent | ParentIssueRemovedEvent | PinnedEvent | ProjectV2ItemStatusChangedEvent | PullRequestCommit | PullRequestCommitCommentThread | PullRequestReview | PullRequestReviewThread | PullRequestRevisionMarker | ReadyForReviewEvent | ReferencedEvent | RemovedFromMergeQueueEvent | RemovedFromProjectEvent | RemovedFromProjectV2Event | RemovedFromStackEvent | RenamedTitleEvent | ReopenedEvent | ReviewDismissedEvent | ReviewRequestRemovedEvent | ReviewRequestedEvent | SubIssueAddedEvent | SubIssueRemovedEvent | SubscribedEvent | TransferredEvent | UnarchivedEvent | UnassignedEvent | UnlabeledEvent | UnlockedEvent | UnmarkedAsDuplicateEvent | UnpinnedEvent | UnsubscribedEvent | UserBlockedEvent;
 
 /** The connection type for PullRequestTimelineItems. */
 export type PullRequestTimelineItemsConnection = {
@@ -36325,6 +36360,19 @@ export type UnarchiveRepositoryPayload = {
   clientMutationId?: Maybe<Scalars['String']['output']>;
   /** The repository that was unarchived. */
   repository?: Maybe<Repository>;
+};
+
+/** Represents an 'unarchived' event on a given pull request. */
+export type UnarchivedEvent = Node & {
+  __typename?: 'UnarchivedEvent';
+  /** Identifies the actor who performed the event. */
+  actor?: Maybe<Actor>;
+  /** Identifies the date and time when the object was created. */
+  createdAt: Scalars['DateTime']['output'];
+  /** The Node ID of the UnarchivedEvent object */
+  id: Scalars['ID']['output'];
+  /** PullRequest referenced by event. */
+  pullRequest?: Maybe<PullRequest>;
 };
 
 /** Represents an 'unassigned' event on any assignable object. */
