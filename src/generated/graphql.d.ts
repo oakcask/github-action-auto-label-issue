@@ -2725,10 +2725,11 @@ export type ClosedEvent = Node & UniformResourceLocatable & {
 export type Closer = Commit | ProjectV2 | PullRequest;
 
 /**
- * Enforce minimum line coverage thresholds on pull requests. This rule evaluates
- * uploaded coverage data but does not wait for coverage uploads. To ensure
- * coverage is evaluated before merging, make each status check associated with a
- * coverage upload a required status check.
+ * Block pull request merges when line coverage is below a minimum or drops more
+ * than an allowed amount compared to the default branch. This rule doesn't wait
+ * for coverage uploads: if no coverage data exists for the latest commit, the
+ * merge isn't blocked. To make sure coverage is evaluated, make the status checks
+ * that upload coverage required. Changes must be merged through a pull request.
  */
 export type CodeCoverageParameters = {
   __typename?: 'CodeCoverageParameters';
@@ -2746,10 +2747,11 @@ export type CodeCoverageParameters = {
 };
 
 /**
- * Enforce minimum line coverage thresholds on pull requests. This rule evaluates
- * uploaded coverage data but does not wait for coverage uploads. To ensure
- * coverage is evaluated before merging, make each status check associated with a
- * coverage upload a required status check.
+ * Block pull request merges when line coverage is below a minimum or drops more
+ * than an allowed amount compared to the default branch. This rule doesn't wait
+ * for coverage uploads: if no coverage data exists for the latest commit, the
+ * merge isn't blocked. To make sure coverage is evaluated, make the status checks
+ * that upload coverage required. Changes must be merged through a pull request.
  */
 export type CodeCoverageParametersInput = {
   /**
@@ -2783,27 +2785,38 @@ export type CodeOfConduct = Node & {
 };
 
 /**
- * Choose which severity levels of code quality results should block pull request
- * merges. When configured, a code quality analysis must be done on the pull
- * request before the changes can be merged.
+ * Choose which severity levels of code quality findings block pull request merges.
+ * When Code Quality is enabled, merges wait for analysis to finish, and findings
+ * at or above the selected severity must be fixed or dismissed. If Code Quality
+ * isn't enabled on the repository, this rule has no effect.
  */
 export type CodeQualityParameters = {
   __typename?: 'CodeQualityParameters';
-  /** The lowest severity level at which code quality reviews need to be resolved before commits can be merged. */
+  /**
+   * The lowest severity of code quality findings that must be fixed or dismissed
+   * before merging. "All" also includes findings without a severity.
+   */
   severity: CodeQualitySeverity;
 };
 
 /**
- * Choose which severity levels of code quality results should block pull request
- * merges. When configured, a code quality analysis must be done on the pull
- * request before the changes can be merged.
+ * Choose which severity levels of code quality findings block pull request merges.
+ * When Code Quality is enabled, merges wait for analysis to finish, and findings
+ * at or above the selected severity must be fixed or dismissed. If Code Quality
+ * isn't enabled on the repository, this rule has no effect.
  */
 export type CodeQualityParametersInput = {
-  /** The lowest severity level at which code quality reviews need to be resolved before commits can be merged. */
+  /**
+   * The lowest severity of code quality findings that must be fixed or dismissed
+   * before merging. "All" also includes findings without a severity.
+   */
   severity: CodeQualitySeverity;
 };
 
-/** The lowest severity level at which code quality reviews need to be resolved before commits can be merged. */
+/**
+ * The lowest severity of code quality findings that must be fixed or dismissed
+ * before merging. "All" also includes findings without a severity.
+ */
 export enum CodeQualitySeverity {
   /** All */
   All = 'ALL',
@@ -4744,8 +4757,7 @@ export type CreateIssueInput = {
    * The Node ID of the planning status the issue starts in. It must be an open one
    * listed in the owner's planningStatuses. If you don't have permission to set
    * the status, it's ignored and the issue starts in Backlog. Issue statuses are
-   * in public preview and subject to change. They're rolling out gradually, so
-   * they might not be available in your repositories yet.
+   * in public preview and subject to change.
    */
   statusId?: InputMaybe<Scalars['ID']['input']>;
   /** The title for the issue. */
@@ -10661,12 +10673,7 @@ export type Issue = Assignable & Closable & Comment & Deletable & Labelable & Lo
   state: IssueState;
   /** Identifies the reason for the issue state. */
   stateReason?: Maybe<IssueStateReason>;
-  /**
-   * The status of this issue, or null when it has none or issue statuses aren't
-   * available in the repository. Issue statuses are in public preview and subject
-   * to change. They're rolling out gradually, so they might not be available in
-   * your repositories yet.
-   */
+  /** The status of this issue, or null when it has none. Issue statuses are in public preview and subject to change. */
   status?: Maybe<PlanningStatus>;
   /** A list of sub-issues associated with the Issue. */
   subIssues: IssueConnection;
@@ -10713,11 +10720,7 @@ export type Issue = Assignable & Closable & Comment & Deletable & Labelable & Lo
   viewerCanSetFields?: Maybe<Scalars['Boolean']['output']>;
   /** Indicates if the viewer can edit the milestone of the issue. */
   viewerCanSetMilestone: Scalars['Boolean']['output'];
-  /**
-   * Whether the viewer can set this issue's status. Issue statuses are in public
-   * preview and subject to change. They're rolling out gradually, so they might
-   * not be available in your repositories yet.
-   */
+  /** Whether the viewer can set this issue's status. Issue statuses are in public preview and subject to change. */
   viewerCanSetStatus: Scalars['Boolean']['output'];
   /** Check if the viewer is able to change their subscription status for the repository. */
   viewerCanSubscribe: Scalars['Boolean']['output'];
@@ -14534,12 +14537,20 @@ export type Mutation = {
   setIssueFieldValue?: Maybe<SetIssueFieldValuePayload>;
   /**
    * Sets the status of an issue, closing or reopening it when the status calls for
-   * it. Issue statuses are in public preview and subject to change. They're
-   * rolling out gradually, so they might not be available in your repositories yet.
+   * it. Issue statuses are in public preview and subject to change.
    */
   setIssueStatus?: Maybe<SetIssueStatusPayload>;
   /** Set an organization level interaction limit for an organization's public repositories. */
   setOrganizationInteractionLimit?: Maybe<SetOrganizationInteractionLimitPayload>;
+  /**
+   * Sets the planning status of a pull request. For example, selecting a status in a closed
+   * category closes an open pull request without merging it, while selecting a status in an
+   * open category reopens a closed, unmerged pull request. These transitions require the
+   * corresponding native permissions and must satisfy native pull request checks. Merged pull
+   * requests accept only Done. Planning status changes do not change draft or ready-for-review
+   * state. Planning statuses are in public preview and subject to change.
+   */
+  setPullRequestStatus?: Maybe<SetPullRequestStatusPayload>;
   /** Set repository custom property values for a repository. */
   setRepositoryCustomPropertyValues?: Maybe<SetRepositoryCustomPropertyValuesPayload>;
   /** Sets an interaction limit setting for a repository. */
@@ -15905,6 +15916,12 @@ export type MutationSetIssueStatusArgs = {
 /** The root query for implementing GraphQL mutations. */
 export type MutationSetOrganizationInteractionLimitArgs = {
   input: SetOrganizationInteractionLimitInput;
+};
+
+
+/** The root query for implementing GraphQL mutations. */
+export type MutationSetPullRequestStatusArgs = {
+  input: SetPullRequestStatusInput;
 };
 
 
@@ -19842,11 +19859,9 @@ export type Organization = Actor & MemberStatusable & Node & PackageOwner & Prof
   /** Returns how many more items this profile owner can pin to their profile. */
   pinnedItemsRemaining: Scalars['Int']['output'];
   /**
-   * The planning statuses issues in the organization's repositories can be in, or
-   * null when issue statuses aren't available. Planning statuses are returned in
-   * display order. Issue statuses are in public preview and subject to change.
-   * They're rolling out gradually, so they might not be available in your
-   * repositories yet.
+   * The planning statuses issues in the organization's repositories can be in.
+   * Planning statuses are returned in display order. Issue statuses are in public
+   * preview and subject to change.
    */
   planningStatuses?: Maybe<PlanningStatusConnection>;
   /**
@@ -21747,14 +21762,10 @@ export enum PinnedIssueFieldOrderField {
   Position = 'POSITION'
 }
 
-/**
- * A planning status an issue can be in. Issue statuses are in public preview and
- * subject to change. They're rolling out gradually, so they might not be available
- * in your repositories yet.
- */
+/** A planning status an issue or pull request can be in. */
 export type PlanningStatus = Node & {
   __typename?: 'PlanningStatus';
-  /** The category of the planning status, which decides whether the issue is open or closed. */
+  /** The category of the planning status, which decides whether the issue or pull request is open or closed. */
   category: PlanningStatusCategory;
   /** The Node ID of the PlanningStatus object */
   id: Scalars['ID']['output'];
@@ -21762,11 +21773,7 @@ export type PlanningStatus = Node & {
   name: Scalars['String']['output'];
 };
 
-/**
- * The category of a planning status, which decides whether the issue is open or
- * closed. Issue statuses are in public preview and subject to change. They're
- * rolling out gradually, so they might not be available in your repositories yet.
- */
+/** The category of a planning status, which decides whether the issue or pull request is open or closed. */
 export type PlanningStatusCategory = {
   __typename?: 'PlanningStatusCategory';
   /**
@@ -21776,9 +21783,9 @@ export type PlanningStatusCategory = {
   key: Scalars['String']['output'];
   /** The display name of the category. */
   name: Scalars['String']['output'];
-  /** The state an issue in this category has. */
+  /** The state an issue or pull request in this category has. */
   state: IssueState;
-  /** The reason a closed issue in this category was closed, or null when the category is open. */
+  /** The reason an issue or pull request in this category was closed, or null when the category is open. */
   stateReason?: Maybe<IssueStateReason>;
 };
 
@@ -24417,6 +24424,11 @@ export type PullRequest = Assignable & Closable & Comment & Labelable & Lockable
   /** The permalink to the pull request. */
   permalink: Scalars['URI']['output'];
   /**
+   * The assigned planning status of this pull request, or null when it has none.
+   * Planning statuses are in public preview and subject to change.
+   */
+  planningStatus?: Maybe<PlanningStatus>;
+  /**
    * The commit that GitHub automatically generated to test if this pull request
    * could be merged. This field will not return a value if the pull request is
    * merged, or if the test merge commit is still being generated. See the
@@ -24511,6 +24523,8 @@ export type PullRequest = Assignable & Closable & Comment & Labelable & Lockable
   viewerCanReact: Scalars['Boolean']['output'];
   /** Indicates if the object can be reopened by the viewer. */
   viewerCanReopen: Scalars['Boolean']['output'];
+  /** Whether the viewer can set this pull request's planning status. */
+  viewerCanSetPlanningStatus: Scalars['Boolean']['output'];
   /** Check if the viewer is able to change their subscription status for the repository. */
   viewerCanSubscribe: Scalars['Boolean']['output'];
   /** Check if the current viewer can update this object. */
@@ -29679,11 +29693,9 @@ export type Repository = Node & PackageOwner & ProjectOwner & ProjectV2Recent & 
   /** Returns information about the availability of certain features and limits based on the repository's billing plan. */
   planFeatures: RepositoryPlanFeatures;
   /**
-   * The planning statuses issues in this repository can be in, or null when issue
-   * statuses aren't available for this repository or viewer. Planning statuses are
-   * returned in display order. Issue statuses are in public preview and subject to
-   * change. They're rolling out gradually, so they might not be available in your
-   * repositories yet.
+   * The planning statuses issues in this repository can be in. Planning statuses
+   * are returned in display order. Issue statuses are in public preview and
+   * subject to change.
    */
   planningStatuses?: Maybe<PlanningStatusConnection>;
   /** The primary language of the repository's code. */
@@ -31212,16 +31224,18 @@ export enum RepositoryRuleType {
   /** Branch name pattern */
   BranchNamePattern = 'BRANCH_NAME_PATTERN',
   /**
-   * Enforce minimum line coverage thresholds on pull requests. This rule evaluates
-   * uploaded coverage data but does not wait for coverage uploads. To ensure
-   * coverage is evaluated before merging, make each status check associated with a
-   * coverage upload a required status check.
+   * Block pull request merges when line coverage is below a minimum or drops more
+   * than an allowed amount compared to the default branch. This rule doesn't wait
+   * for coverage uploads: if no coverage data exists for the latest commit, the
+   * merge isn't blocked. To make sure coverage is evaluated, make the status
+   * checks that upload coverage required. Changes must be merged through a pull request.
    */
   CodeCoverage = 'CODE_COVERAGE',
   /**
-   * Choose which severity levels of code quality results should block pull request
-   * merges. When configured, a code quality analysis must be done on the pull
-   * request before the changes can be merged.
+   * Choose which severity levels of code quality findings block pull request
+   * merges. When Code Quality is enabled, merges wait for analysis to finish, and
+   * findings at or above the selected severity must be fixed or dismissed. If Code
+   * Quality isn't enabled on the repository, this rule has no effect.
    */
   CodeQuality = 'CODE_QUALITY',
   /**
@@ -33008,6 +33022,25 @@ export type SetOrganizationInteractionLimitPayload = {
   clientMutationId?: Maybe<Scalars['String']['output']>;
   /** The organization that the interaction limit was set for. */
   organization?: Maybe<Organization>;
+};
+
+/** Autogenerated input type of SetPullRequestStatus */
+export type SetPullRequestStatusInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  /** The ID of the pull request to update. */
+  pullRequestId: Scalars['ID']['input'];
+  /** The ID of the planning status to set. */
+  statusId: Scalars['ID']['input'];
+};
+
+/** Autogenerated return type of SetPullRequestStatus. */
+export type SetPullRequestStatusPayload = {
+  __typename?: 'SetPullRequestStatusPayload';
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: Maybe<Scalars['String']['output']>;
+  /** The updated pull request. */
+  pullRequest?: Maybe<PullRequest>;
 };
 
 /** Autogenerated input type of SetRepositoryCustomPropertyValues */
@@ -37574,8 +37607,7 @@ export type UpdateIssueInput = {
    * planning status closes the issue, `stateInput.rationale` is used as the close
    * rationale, and a Duplicate planning status takes the issue it duplicates from
    * `stateInput.duplicateIssueId`. The issue's status can't be cleared. Issue
-   * statuses are in public preview and subject to change. They're rolling out
-   * gradually, so they might not be available in your repositories yet.
+   * statuses are in public preview and subject to change.
    */
   statusId?: InputMaybe<Scalars['ID']['input']>;
   /** The title for the issue. */
@@ -38699,11 +38731,9 @@ export type User = Actor & Agentic & Node & PackageOwner & ProfileOwner & Projec
   /** Returns how many more items this profile owner can pin to their profile. */
   pinnedItemsRemaining: Scalars['Int']['output'];
   /**
-   * The planning statuses issues in the user's repositories can be in, or null
-   * when issue statuses aren't available. Planning statuses are returned in
-   * display order. Issue statuses are in public preview and subject to change.
-   * They're rolling out gradually, so they might not be available in your
-   * repositories yet.
+   * The planning statuses issues in the user's repositories can be in. Planning
+   * statuses are returned in display order. Issue statuses are in public preview
+   * and subject to change.
    */
   planningStatuses?: Maybe<PlanningStatusConnection>;
   /**
