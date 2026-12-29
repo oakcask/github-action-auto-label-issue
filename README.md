@@ -78,6 +78,51 @@ A Rulebook contains one Rule or a list of Rules.
 
 Check out the [example rulebook](./examples/rulebook.yaml).
 
+### Migrating a v1 configuration to a v2 rulebook
+
+Version 2 still accepts `configuration-path`, so you can upgrade the action
+before converting your labels. For each label in the old file, move its
+condition to `when` and use the label name in an `addLabel` action.
+Keep regular expressions, lists (implicit `all`), and nested conditions as they are.
+
+For example, this v1 configuration:
+
+```yaml
+fox:
+  pattern: fox
+cow:
+  pattern: cow
+  removeOnMissing: true
+```
+
+becomes this rulebook:
+
+```yaml
+- when:
+    pattern: fox
+  then:
+    - addLabel: fox
+- when: &mentions-cow
+    pattern: cow
+  then:
+    - addLabel: cow
+- when:
+    not: *mentions-cow
+  then:
+    - removeLabel: cow
+```
+
+Only add the inverse rule for `removeOnMissing: true`. The YAML anchor reuses
+the same condition, so editing the issue to remove both words removes `cow`
+but leaves `fox` in place.
+
+Save the new file as `.github/rulebook.yaml`. In the workflow, change
+`uses` to `oakcask/github-action-auto-label-issue@v2` and replace
+`configuration-path` with `rulebook-path: .github/rulebook.yaml`. Keep the
+checkout step before the action. To use inline YAML instead, pass `rulebook`.
+The action reads just one input, in order of priority: `rulebook`,
+`rulebook-path`, then `configuration-path`.
+
 ### Legacy Configuration
 
 In version 1, labeling rules are called "configuration",
